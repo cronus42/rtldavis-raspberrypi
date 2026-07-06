@@ -1,0 +1,17 @@
+[Unit]
+Description=weatherbridge: merges rtldavis + BME280 readings and uploads to PWSweather
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/default/weatherbridge
+ExecStart=/opt/weatherbridge/.venv/bin/weatherbridge
+Restart=always
+RestartSec=5
+User=weatherbridge
+Group=i2c
+SupplementaryGroups=i2c
+
+[Install]
+WantedBy=multi-user.target

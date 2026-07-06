@@ -1,0 +1,17 @@
+[Unit]
+Description=rtldavis: RTL-SDR receiver for Davis Vantage Pro2
+After=weatherbridge.service
+Requires=weatherbridge.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/rtldavis
+ExecStart=/opt/rtldavis/rtldavis -tr 1 -tf US -gs http://127.0.0.1:8081/weather
+Restart=always
+RestartSec=5
+# RTL-SDR USB access requires root unless udev rules grant a non-root group;
+# keep this simple for a single-purpose station host.
+User=root
+
+[Install]
+WantedBy=multi-user.target

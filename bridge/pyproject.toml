@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "weatherbridge"
+version = "0.1.0"
+description = "Merges rtldavis Davis station output with a BME280 sensor and uploads to PWSweather"
+requires-python = ">=3.11"
+dependencies = [
+    "smbus2>=0.4.3",
+    "RPi.bme280>=0.2.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+weatherbridge = "weatherbridge.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["weatherbridge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "N"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

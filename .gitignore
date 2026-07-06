@@ -1,0 +1,13 @@
+/rtldavis/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets — never commit API keys, WiFi credentials, or SD card boot configs
+*.env
+/etc-default-weatherbridge
+network-config

@@ -1,0 +1,45 @@
+# rtldavis-raspberrypi
+
+Raspberry Pi weather station: receives Davis Vantage Pro2 packets over
+RTL-SDR via [rtldavis](https://github.com/nathanmsmith/rtldavis), merges
+them with BME280 pressure/temperature/humidity readings, and uploads
+combined observations to [PWSweather](https://www.pwsweather.com/) station
+`KORNEWBE77`.
+
+## Layout
+- `rtldavis/` — unmodified upstream clone (gitignored; not part of this repo)
+- `bridge/` — Python package (`weatherbridge`) that receives rtldavis' JSON
+  output, reads the BME280 over I2C, and uploads to PWSweather
+- `provisioning/` — scripts to deploy and configure the Pi
+- `systemd/` — unit files for `weatherbridge` and `rtldavis`
+
+## Hardware
+- Raspberry Pi 3
+- RTL-SDR USB dongle, receiving from a Davis Vantage Pro2 ISS (transmitter
+  ID 0, US frequency band)
+- BME280 sensor on the I2C header (address 0x76 or 0x77)
+
+## Setup
+1. Flash Raspberry Pi OS and prepare the boot partition's cloud-init files
+   (`user-data`, `network-config`, `config.txt`) — see `provisioning/`.
+2. Boot the Pi, confirm it's reachable over SSH and WiFi.
+3. From this machine: `provisioning/deploy.sh <user>@<pi-host>`
+4. On the Pi: edit `/etc/default/weatherbridge` to set `PWS_API_KEY`, then
+   `sudo systemctl start weatherbridge rtldavis`.
+
+## Development
+The `bridge/` package has its own venv and tooling:
+
+```
+cd bridge
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+.venv/bin/ruff check .
+.venv/bin/mypy weatherbridge
+```
+
+## Secrets
+The PWSweather API key and WiFi credentials are never committed to this
+repository. They live only in `/etc/default/weatherbridge` on the Pi and in
+the SD card's boot partition, respectively.
