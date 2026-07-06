@@ -20,7 +20,7 @@ def davis_payload(**overrides: dict) -> dict:
 
 
 def test_has_min_data_false_until_both_sensors_report() -> None:
-    state = WeatherState(station_elevation_m=289.6, station_id="KORNEWBE77")
+    state = WeatherState(station_elevation_m=250.0, station_id="KEXAMPLE1")
     assert not state.has_min_data()
     state.update_from_davis(davis_payload())
     assert not state.has_min_data()
@@ -29,13 +29,13 @@ def test_has_min_data_false_until_both_sensors_report() -> None:
 
 
 def test_build_submitwx_params_includes_expected_fields() -> None:
-    state = WeatherState(station_elevation_m=289.6, station_id="KORNEWBE77")
+    state = WeatherState(station_elevation_m=250.0, station_id="KEXAMPLE1")
     state.update_from_davis(davis_payload())
     state.update_from_bme280(pressure_hpa=1000.0, temp_c=22.0)
 
     params = state.build_submitwx_params(api_key="secret", now=NOW)
 
-    assert params["ID"] == "KORNEWBE77"
+    assert params["ID"] == "KEXAMPLE1"
     assert params["PASSWORD"] == "secret"
     assert params["action"] == "updateraw"
     assert params["tempf"] == "72.5"
@@ -49,7 +49,7 @@ def test_build_submitwx_params_includes_expected_fields() -> None:
 
 
 def test_rain_fields_reflect_accumulated_clicks() -> None:
-    state = WeatherState(station_elevation_m=289.6, station_id="KORNEWBE77")
+    state = WeatherState(station_elevation_m=250.0, station_id="KEXAMPLE1")
     state.update_from_davis(davis_payload())
     state.update_from_bme280(pressure_hpa=1000.0, temp_c=22.0)
     # second observation, 3 more clicks
@@ -67,7 +67,7 @@ def test_rain_fields_reflect_accumulated_clicks() -> None:
 
 
 def test_baromin_uses_isa_fallback_temp_when_no_sensor_temps_available() -> None:
-    state = WeatherState(station_elevation_m=0.0, station_id="KORNEWBE77")
+    state = WeatherState(station_elevation_m=0.0, station_id="KEXAMPLE1")
     state.update_from_bme280(pressure_hpa=1000.0, temp_c=None)  # type: ignore[arg-type]
     # No Davis temp either; baromin should still compute using the ISA fallback.
     params = state.build_submitwx_params(api_key="secret", now=NOW)

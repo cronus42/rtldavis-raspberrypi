@@ -8,7 +8,7 @@ from weatherbridge.weather_state import WeatherState
 
 
 def test_server_accepts_valid_payload_and_returns_201() -> None:
-    state = WeatherState(station_elevation_m=289.6, station_id="KORNEWBE77")
+    state = WeatherState(station_elevation_m=250.0, station_id="KEXAMPLE1")
     lock = threading.Lock()
     server = run_server(state, lock, "127.0.0.1", 0)
     port = server.server_address[1]
@@ -34,7 +34,7 @@ def test_server_accepts_valid_payload_and_returns_201() -> None:
 
 
 def test_server_returns_400_on_invalid_json() -> None:
-    state = WeatherState(station_elevation_m=289.6, station_id="KORNEWBE77")
+    state = WeatherState(station_elevation_m=250.0, station_id="KEXAMPLE1")
     lock = threading.Lock()
     server = run_server(state, lock, "127.0.0.1", 0)
     port = server.server_address[1]

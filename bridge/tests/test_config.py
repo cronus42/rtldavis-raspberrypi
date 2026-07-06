@@ -3,17 +3,17 @@ import pytest
 from weatherbridge.config import ConfigError, load_config
 
 REQUIRED_ENV = {
-    "PWS_STATION_ID": "KORNEWBE77",
+    "PWS_STATION_ID": "KEXAMPLE1",
     "PWS_API_KEY": "test-key",
-    "STATION_ELEVATION_M": "289.6",
+    "STATION_ELEVATION_M": "250.0",
 }
 
 
 def test_loads_required_fields() -> None:
     config = load_config(REQUIRED_ENV)
-    assert config.station_id == "KORNEWBE77"
+    assert config.station_id == "KEXAMPLE1"
     assert config.api_key == "test-key"
-    assert config.station_elevation_m == pytest.approx(289.6)
+    assert config.station_elevation_m == pytest.approx(250.0)
 
 
 def test_defaults_applied() -> None:

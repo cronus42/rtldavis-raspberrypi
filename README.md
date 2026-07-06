@@ -1,10 +1,12 @@
 # rtldavis-raspberrypi
 
+[![CI](https://github.com/cronus42/rtldavis-raspberrypi/actions/workflows/ci.yml/badge.svg)](https://github.com/cronus42/rtldavis-raspberrypi/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+
 Raspberry Pi weather station: receives Davis Vantage Pro2 packets over
 RTL-SDR via [rtldavis](https://github.com/nathanmsmith/rtldavis), merges
 them with BME280 pressure/temperature/humidity readings, and uploads
-combined observations to [PWSweather](https://www.pwsweather.com/) station
-`KORNEWBE77`.
+combined observations to [PWSweather](https://www.pwsweather.com/).
 
 ## Layout
 - `rtldavis/` — unmodified upstream clone (gitignored; not part of this repo)
@@ -24,7 +26,10 @@ combined observations to [PWSweather](https://www.pwsweather.com/) station
    (`user-data`, `network-config`, `config.txt`) — see `provisioning/`.
 2. Boot the Pi, confirm it's reachable over SSH and WiFi.
 3. From this machine: `provisioning/deploy.sh <user>@<pi-host>`
-4. On the Pi: edit `/etc/default/weatherbridge` to set `PWS_API_KEY`, then
+4. On the Pi: edit `/etc/default/weatherbridge` and fill in your own
+   `PWS_STATION_ID`, `PWS_API_KEY`, and `STATION_ELEVATION_M` (the
+   template values are placeholders and must be replaced with your
+   PWSweather station's real credentials and elevation), then run
    `sudo systemctl start weatherbridge rtldavis`.
 
 ## Development
@@ -43,3 +48,9 @@ python3 -m venv .venv
 The PWSweather API key and WiFi credentials are never committed to this
 repository. They live only in `/etc/default/weatherbridge` on the Pi and in
 the SD card's boot partition, respectively.
+
+## License
+GPL-3.0. See [LICENSE](LICENSE).
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -24,5 +24,5 @@ def test_sea_level_pressure_unchanged_at_zero_elevation() -> None:
 
 def test_sea_level_pressure_increases_with_elevation() -> None:
     at_sea_level = sea_level_pressure_inhg(1000.0, 0.0, 15.0)
-    at_elevation = sea_level_pressure_inhg(1000.0, 289.6, 15.0)
+    at_elevation = sea_level_pressure_inhg(1000.0, 250.0, 15.0)
     assert at_elevation > at_sea_level

@@ -29,9 +29,32 @@ tar -C "${REPO_ROOT}" \
 
 echo "Syncing setup script to ${PI_TARGET}:/tmp/setup-pi.sh ..."
 scp "${REPO_ROOT}/provisioning/setup-pi.sh" "${PI_TARGET}:/tmp/setup-pi.sh"
+# Runs setup-pi.sh detached (setsid + nohup, output to a log file) so that a
+# dropped SSH/WiFi connection during slow steps (apt-get, go build) does not
+# kill the provisioning script partway through.
+echo "Starting remote setup in the background ..."
+ssh "${PI_TARGET}" '
+    chmod +x /tmp/setup-pi.sh
+    rm -f /tmp/setup-pi.log /tmp/setup-pi.exit
+    sudo -n setsid nohup bash -c "/tmp/setup-pi.sh > /tmp/setup-pi.log 2>&1; echo \$? > /tmp/setup-pi.exit" < /dev/null > /dev/null 2>&1 &
+'
 
-echo "Running remote setup (you will be prompted for the sudo password on the Pi) ..."
-ssh -t "${PI_TARGET}" "chmod +x /tmp/setup-pi.sh && sudo /tmp/setup-pi.sh"
+echo "Waiting for remote setup to finish ..."
+while true; do
+    if ssh "${PI_TARGET}" 'test -f /tmp/setup-pi.exit' 2>/dev/null; then
+        break
+    fi
+    ssh "${PI_TARGET}" 'tail -n 20 /tmp/setup-pi.log 2>/dev/null || true' || true
+    sleep 10
+done
+
+EXIT_CODE="$(ssh "${PI_TARGET}" 'cat /tmp/setup-pi.exit')"
+ssh "${PI_TARGET}" 'tail -n 60 /tmp/setup-pi.log'
+
+if [[ "${EXIT_CODE}" -ne 0 ]]; then
+    echo "Remote setup failed with exit code ${EXIT_CODE}. Full log: /tmp/setup-pi.log on the Pi." >&2
+    exit "${EXIT_CODE}"
+fi
 
 echo "Done. SSH in and edit /etc/default/weatherbridge to set PWS_API_KEY, then:"
 echo "  sudo systemctl restart weatherbridge rtldavis"

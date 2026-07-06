@@ -69,9 +69,9 @@ echo "==> Writing /etc/default/weatherbridge (only if it doesn't already exist)"
 if [[ ! -f /etc/default/weatherbridge ]]; then
     cat > /etc/default/weatherbridge <<'EOF'
 # Secrets and station config for weatherbridge. Not tracked in git.
-PWS_STATION_ID=KORNEWBE77
+PWS_STATION_ID=KEXAMPLE1
 PWS_API_KEY=CHANGEME
-STATION_ELEVATION_M=289.6
+STATION_ELEVATION_M=250.0
 UPLOAD_INTERVAL_SECONDS=60
 EOF
     chmod 600 /etc/default/weatherbridge
