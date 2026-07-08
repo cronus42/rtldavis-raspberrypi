@@ -73,6 +73,9 @@ PWS_STATION_ID=KEXAMPLE1
 PWS_API_KEY=CHANGEME
 STATION_ELEVATION_M=250.0
 UPLOAD_INTERVAL_SECONDS=60
+# Optional: also upload to Weather Underground. Leave both unset to disable.
+#WU_STATION_ID=KEXAMPLE2
+#WU_API_KEY=CHANGEME
 EOF
     chmod 600 /etc/default/weatherbridge
     chown weatherbridge:weatherbridge /etc/default/weatherbridge

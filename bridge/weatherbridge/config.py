@@ -24,6 +24,8 @@ class Config:
     listen_port: int = 8081
     upload_interval_seconds: float = 60.0
     bme280_i2c_address: int | None = None
+    wu_station_id: str | None = None
+    wu_api_key: str | None = None
 
 
 def load_config(env: dict[str, str] | None = None) -> Config:
@@ -40,6 +42,11 @@ def load_config(env: dict[str, str] | None = None) -> Config:
     address_raw = source.get("BME280_I2C_ADDRESS")
     address = int(address_raw, 0) if address_raw else None
 
+    wu_station_id = source.get("WU_STATION_ID") or None
+    wu_api_key = source.get("WU_API_KEY") or None
+    if bool(wu_station_id) != bool(wu_api_key):
+        raise ConfigError("WU_STATION_ID and WU_API_KEY must both be set or both be unset")
+
     return Config(
         station_id=station_id,
         api_key=api_key,
@@ -48,4 +55,6 @@ def load_config(env: dict[str, str] | None = None) -> Config:
         listen_port=int(source.get("BRIDGE_LISTEN_PORT", "8081")),
         upload_interval_seconds=float(source.get("UPLOAD_INTERVAL_SECONDS", "60")),
         bme280_i2c_address=address,
+        wu_station_id=wu_station_id,
+        wu_api_key=wu_api_key,
     )

@@ -70,9 +70,11 @@ class WeatherState:
     def has_min_data(self) -> bool:
         return self.davis.temp_f is not None and self.bme.pressure_hpa is not None
 
-    def build_submitwx_params(self, api_key: str, now: datetime) -> dict[str, str]:
+    def build_submitwx_params(
+        self, api_key: str, now: datetime, station_id: str | None = None
+    ) -> dict[str, str]:
         params: dict[str, str] = {
-            "ID": self.station_id,
+            "ID": station_id if station_id is not None else self.station_id,
             "PASSWORD": api_key,
             "dateutc": now.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S"),
             "action": "updateraw",

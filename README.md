@@ -6,12 +6,14 @@
 Raspberry Pi weather station: receives Davis Vantage Pro2 packets over
 RTL-SDR via [rtldavis](https://github.com/nathanmsmith/rtldavis), merges
 them with BME280 pressure/temperature/humidity readings, and uploads
-combined observations to [PWSweather](https://www.pwsweather.com/).
+combined observations to [PWSweather](https://www.pwsweather.com/) and,
+optionally, [Weather Underground](https://www.wunderground.com/).
 
 ## Layout
 - `rtldavis/` — unmodified upstream clone (gitignored; not part of this repo)
 - `bridge/` — Python package (`weatherbridge`) that receives rtldavis' JSON
-  output, reads the BME280 over I2C, and uploads to PWSweather
+  output, reads the BME280 over I2C, and uploads to PWSweather (and
+  optionally Wunderground)
 - `provisioning/` — scripts to deploy and configure the Pi
 - `systemd/` — unit files for `weatherbridge` and `rtldavis`
 
@@ -31,6 +33,10 @@ combined observations to [PWSweather](https://www.pwsweather.com/).
    template values are placeholders and must be replaced with your
    PWSweather station's real credentials and elevation), then run
    `sudo systemctl start weatherbridge rtldavis`.
+5. Optional: to also upload to Weather Underground, set `WU_STATION_ID`
+   and `WU_API_KEY` in `/etc/default/weatherbridge` to your WU station's
+   credentials. Both must be set together; leaving both unset disables
+   the WU upload.
 
 ## Development
 The `bridge/` package has its own venv and tooling:
@@ -45,9 +51,9 @@ python3 -m venv .venv
 ```
 
 ## Secrets
-The PWSweather API key and WiFi credentials are never committed to this
-repository. They live only in `/etc/default/weatherbridge` on the Pi and in
-the SD card's boot partition, respectively.
+The PWSweather and Wunderground API keys and WiFi credentials are never
+committed to this repository. They live only in `/etc/default/weatherbridge`
+on the Pi and in the SD card's boot partition, respectively.
 
 ## License
 GPL-3.0. See [LICENSE](LICENSE).

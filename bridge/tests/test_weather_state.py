@@ -73,3 +73,18 @@ def test_baromin_uses_isa_fallback_temp_when_no_sensor_temps_available() -> None
     params = state.build_submitwx_params(api_key="secret", now=NOW)
     assert "baromin" in params
     assert float(params["baromin"]) == pytest.approx(1000.0 * 0.0295299830714, rel=1e-6)
+
+
+def test_build_submitwx_params_station_id_override() -> None:
+    state = WeatherState(station_elevation_m=250.0, station_id="KEXAMPLE1")
+    state.update_from_davis(davis_payload())
+    state.update_from_bme280(pressure_hpa=1000.0, temp_c=22.0)
+
+    default_params = state.build_submitwx_params(api_key="secret", now=NOW)
+    assert default_params["ID"] == "KEXAMPLE1"
+
+    override_params = state.build_submitwx_params(
+        api_key="wu-secret", now=NOW, station_id="KEXAMPLE2"
+    )
+    assert override_params["ID"] == "KEXAMPLE2"
+    assert override_params["PASSWORD"] == "wu-secret"

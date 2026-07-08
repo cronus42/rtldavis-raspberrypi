@@ -1,5 +1,5 @@
 """Entry point: runs the rtldavis HTTP receiver, periodic BME280 polling, and
-periodic PWSweather uploads."""
+periodic PWSweather/Wunderground uploads."""
 
 from __future__ import annotations
 
@@ -10,9 +10,10 @@ from datetime import UTC, datetime
 
 from weatherbridge.bme280_reader import Bme280Reader
 from weatherbridge.config import load_config
-from weatherbridge.pwsweather import submit
+from weatherbridge.pwsweather import submit as submit_pwsweather
 from weatherbridge.server import run_server
 from weatherbridge.weather_state import WeatherState
+from weatherbridge.wunderground import submit as submit_wunderground
 
 logger = logging.getLogger(__name__)
 
@@ -47,11 +48,21 @@ def main() -> None:
             with lock:
                 if not state.has_min_data():
                     continue
-                params = state.build_submitwx_params(config.api_key, now)
+                pwsweather_params = state.build_submitwx_params(config.api_key, now)
+                wu_params = None
+                if config.wu_station_id and config.wu_api_key:
+                    wu_params = state.build_submitwx_params(
+                        config.wu_api_key, now, station_id=config.wu_station_id
+                    )
             try:
-                submit(params)
+                submit_pwsweather(pwsweather_params)
             except Exception:
                 logger.exception("Failed to upload to PWSweather")
+            if wu_params is not None:
+                try:
+                    submit_wunderground(wu_params)
+                except Exception:
+                    logger.exception("Failed to upload to Wunderground")
 
     threading.Thread(target=poll_bme280, daemon=True).start()
     threading.Thread(target=upload_loop, daemon=True).start()
